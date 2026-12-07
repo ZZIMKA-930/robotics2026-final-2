@@ -7,7 +7,7 @@
 
 ## 1. 시스템 구성
 
-- 시뮬레이션 PC: (OS) / Isaac Sim (버전) / ROS 2 Humble (WSL Ubuntu 22.04) / GPU (모델) / `ROS_DOMAIN_ID=0`
+- 시뮬레이션 PC: (OS) / Isaac Sim 5.1.0 (Full) / ROS 2 Humble (WSL Ubuntu 22.04) / GPU (모델) / `ROS_DOMAIN_ID=0`
 - 실물 장비: SO-101 leader · follower, Jetson (모델), 손목 카메라 1대 (640×480, 25 fps)
 
 ## 2. 인터페이스 표 (인수인계서 v2 확정 규격)
