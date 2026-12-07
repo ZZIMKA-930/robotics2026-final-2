@@ -7,40 +7,42 @@
 
 ## 1. 시스템 구성
 
-- 시뮬레이션 PC: (OS) / Isaac Sim (버전) / ROS 2 Humble (WSL Ubuntu 22.04) / GPU (모델)
-- 실물 장비: SO-101 leader · follower, Jetson (모델), 손목 카메라 1대 (해상도, 25 fps)
+- 시뮬레이션 PC: (OS) / Isaac Sim (버전) / ROS 2 Humble (WSL Ubuntu 22.04) / GPU (모델) / `ROS_DOMAIN_ID=0`
+- 실물 장비: SO-101 leader · follower, Jetson (모델), 손목 카메라 1대 (640×480, 25 fps)
 
-## 2. 인터페이스 표
+## 2. 인터페이스 표 (인수인계서 v2 확정 규격)
 
 | 이름 | 종류 · 형식 | 보내는 쪽 | 받는 쪽 | 단위 · 의미 |
 | --- | --- | --- | --- | --- |
-| `/duckie/cmd_vel` | 토픽 · `geometry_msgs/Twist` | line_follower | duckie_driver | linear.x = v [m/s], angular.z = ω [rad/s], 양수면 좌회전 |
-| `/duckie/wheel_left_cmd` | 토픽 · `std_msgs/Float64` | duckie_driver | Isaac Sim | 왼쪽 바퀴 각속도 [rad/s] = (v − L·ω/2)/r |
-| `/duckie/wheel_right_cmd` | 토픽 · `std_msgs/Float64` | duckie_driver | Isaac Sim | 오른쪽 바퀴 각속도 [rad/s] = (v + L·ω/2)/r |
-| `/duckie/camera/image_raw` | 토픽 · `sensor_msgs/Image` | Isaac Sim | line_follower | 전방 카메라 영상 |
-| `/duckie_led_control` | 서비스 · `logistics_interfaces/srv/LedControl` | duckie_led_server | mission_manager | red / green / blue |
-| `/duckie/led_rgb` | 토픽 · `std_msgs/ColorRGBA` | duckie_led_server | Isaac Sim | LED 색 (0~1) |
+| `/duckie/cmd_vel` | 토픽 · `geometry_msgs/Twist` | line_follower | duckie_driver | `linear.x = v` [m/s], `angular.z = ω` [rad/s], 양수면 좌회전 |
+| `/duckie/wheel_cmd` | 토픽 · `sensor_msgs/JointState` | duckie_driver | Isaac Sim | `name: ["joint_wheel_left", "joint_wheel_right"]`, `velocity: [ω_L, ω_R]` [rad/s] (`r=0.0325m`, `L=0.17m`) |
+| `/duckie/camera/image_raw` | 토픽 · `sensor_msgs/Image` | Isaac Sim | line_follower | 전방 카메라 영상 (640×480) |
+| `/duckie_led_control` | 서비스 · `duckie_interfaces/srv/SetLed` | mission_manager | duckie_led_server | 요청 `color`: `"red"` \| `"green"` \| `"blue"` \| `"off"` |
+| `/duckie/led_state` | 토픽 · `std_msgs/String` | duckie_led_server | Isaac Sim | LED 상태 문자열 (`red` \| `green` \| `blue` \| `off`) |
 | `/so101/joint_states` | 토픽 · `sensor_msgs/JointState` | Isaac Sim | so101_waypoint, leader_teleop | 관절 6개 현재각 [rad] |
-| `/so101/joint_command` | 토픽 · `sensor_msgs/JointState` | so101_waypoint 또는 leader_teleop (동시에 하나만) | Isaac Sim | 관절 6개 목표각 [rad] |
-| `/mission/arrived` | 토픽 · `std_msgs/Bool` | line_follower | mission_manager | 도킹 허용 범위 안에 정지함 |
-| `/mission/start_load` | 토픽 · `std_msgs/Bool` | mission_manager | so101_waypoint | 경로점 적재 시작 |
-| `/mission/loaded` | 토픽 · `std_msgs/Bool` | so101_waypoint | mission_manager | 경로점 실행이 끝남 |
-| `/mission/failed` | 토픽 · `std_msgs/String` | line_follower, so101_waypoint | mission_manager | 실패 이유 |
+| `/so101/joint_command` | 토픽 · `sensor_msgs/JointState` | so101_waypoint 또는 leader_teleop (단독 1개만) | Isaac Sim | 관절 6개 목표각 [rad] |
+| `/mission/arrived` | 토픽 · `std_msgs/Bool` | line_follower | mission_manager | 빨간 정지선 도킹 허용 범위 안 정지 시 `true` 1회 발행 |
+| `/mission/load_start` | 토픽 · `std_msgs/Bool` | mission_manager | so101_waypoint | 경로점 적재 시작 (`true`) |
+| `/mission/loaded` | 토픽 · `std_msgs/Bool` | so101_waypoint | mission_manager | 9단계 경로점 적재 완료 시 `true` 발행 |
+| `/mission/failed` | 토픽 · `std_msgs/String` | line_follower | mission_manager | 실패 사유 (예: `line_search_timeout`) |
 
-관절 순서: shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper (단위 rad)
+- SO-101 관절 순서: `shoulder_pan`, `shoulder_lift`, `elbow_flex`, `wrist_flex`, `wrist_roll`, `gripper` (단위 `rad`, 그리퍼 `1.0`=열림 / `0.0`=닫힘)
 
-**미션 신호 중복 수신 · 재실행 방지:** (mission_manager가 상태 변수를 검사해, 주행 상태에서만 `/mission/arrived`를, LOADING 상태에서만 `/mission/loaded`를 한 번 받고 나머지는 무시하는 방법을 적는다)
+**미션 신호 중복 수신 · 재실행 방지:**
+- `line_follower`: 도킹 시 `self.arrived = True`로 `/mission/arrived`를 1회만 발행 후 정지한다.
+- `mission_manager`: 상태 머신(`FOLLOW` → `ARRIVED` → `LOADING` → `DONE`/`STOP`)을 검사해 해당 상태가 아닌 중복 신호는 `[ignored]` 로그만 남기고 무시한다.
+- `so101_waypoint` / `leader_teleop`: 실행 중 중복 `/mission/load_start`를 차단하고, `/so101/joint_command` 발행자 충돌 시 `leader_teleop`을 즉시 종료한다.
 
 ## 3. 디렉터리 구조
 
 ```text
 .
-├── usd/                    # Isaac Sim 장면 (scene_partA.usd, scene_partB.usd, scene_integrated.usd)
-├── ros2_ws/src/
-│   ├── logistics_interfaces/   # LedControl.srv
-│   └── logistics_pkg/          # 노드 6개, launch
-├── lerobot/                # 보정 · 녹화 · 학습 · 실행 명령과 설정
-└── docs/                   # 그림, 시험 기록, 로그
+├── duckie_interfaces/          # 커스텀 서비스 정의 (srv/SetLed.srv)
+├── logistics_pkg/              # ROS 2 제어·비전·미션·원격조작 패키지
+│   ├── config/so101_waypoints.json
+│   ├── launch/integrated_mission.launch.py
+│   └── logistics_pkg/          # 노드 6종 (driver, led, line, waypoint, manager, teleop)
+└── README.md
 ```
 
 ## 4. Isaac Sim 장면 준비
@@ -51,18 +53,24 @@
 ## 5. Part A: Duckiebot 실행
 
 ```bash
-# 노드 실행 명령
-# LED 서비스 · 모터 제어 테스트 명령
+cd ~/ros2_ws && colcon build --symlink-install && source install/setup.bash
+ros2 run logistics_pkg duckie_driver
+ros2 run logistics_pkg duckie_led_server
+ros2 run logistics_pkg line_follower
+ros2 service call /duckie_led_control duckie_interfaces/srv/SetLed "{color: 'green'}"
+ros2 topic pub --once /duckie/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1}, angular: {z: 0.0}}"
 ```
 
 ## 6. Part B-1: SO-101 시뮬레이션 실행
 
 ```bash
-# 경로점 모드
-# leader arm 원격조작 모드 (경로점 모드와 동시 실행 금지)
+ros2 run logistics_pkg so101_waypoint --ros-args -p mode:=waypoint
+# 원격조작 모드 (경로점 모드와 동시 실행 금지)
+sudo chmod 666 /dev/ttyACM0
+ros2 run logistics_pkg leader_teleop --ros-args -p mode:=teleop -p port:=/dev/ttyACM0
 ```
 
-- 모드 전환 방법: (적는다)
+- **모드 전환 방법:** `so101_waypoint`와 `leader_teleop`은 모두 `/so101/joint_command`를 발행하므로 동시 실행하지 않으며, `integrated_mission.launch.py`에는 `so101_waypoint`만 포함한다.
 
 ## 7. Part B-2: 실물 SO-101 ACT
 
@@ -73,7 +81,7 @@
 ## 8. 통합 미션 실행
 
 ```bash
-# 1) Isaac Sim에서 usd/scene_integrated.usd를 열고 Play
+# 1) Isaac Sim에서 usd/scene_integrated.usd를 열고 Play (ROS_DOMAIN_ID=0)
 # 2) 이후 사람 개입 없음
 ros2 launch logistics_pkg integrated_mission.launch.py
 ```
@@ -84,11 +92,11 @@ ros2 launch logistics_pkg integrated_mission.launch.py
 | --- | --- | --- |
 | R1-01~R1-04 | Duckiebot 정지 | LED 3색 / 좌우 바퀴 독립 / 전진·회전·정지 / 영상 수신 |
 | A-01~A-03 | 출발 S1~S3 | 라인 추종 후 도킹 범위 안에 정지 |
-| A-04 | 출발 S4 (라인이 안 보임) | 전진하지 않고 회전 탐색 |
-| B-01~B-03 | SO-101 홈 자세, 큐브 고정 위치 | 경로점으로 적재, 그리퍼를 연 뒤에도 그대로 |
+| A-04 | 출발 S4 (라인 미검출) | 전진하지 않고 회전 탐색 (10초 초과 시 `/mission/failed` 후 정지) |
+| B-01~B-03 | SO-101 홈(`q0_ready`), 큐브 고정 | 경로점으로 적재, 그리퍼를 연 뒤에도 그대로 |
 | T-01 | leader arm 연결 | 관절 6개가 실물과 같은 방향으로 움직임 |
-| I-01~I-03 | 출발 S1~S3 | 1~5단계 자동 진행, LED blue로 끝남 |
-| I-04 | 적재 중 so101_waypoint 종료 | 60초 뒤 STOP |
+| I-01~I-03 | 출발 S1~S3 | 1~5단계 자동 진행, LED `blue`로 끝남 |
+| I-04 | 적재 중 so101_waypoint 종료 | 60초 뒤 `STOP` (LED `red`) |
 
 - ACT 평가: 학습 위치 P1~P5 각 1회 + 새 위치 N1 3회, N2 2회 = 10회, 시도당 제한 시간 30초
 
