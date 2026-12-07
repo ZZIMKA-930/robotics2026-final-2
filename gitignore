@@ -1,0 +1,29 @@
+# ROS 2 빌드 결과
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 데이터셋 · 모델 · 큰 파일 (Drive 링크로 공유)
+*.zip
+*.tar.gz
+*.safetensors
+*.pt
+*.pth
+outputs/
+datasets/
+checkpoints/
+
+# 영상 원본
+*.mp4
+*.mov
+
+# OS · 편집기
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
