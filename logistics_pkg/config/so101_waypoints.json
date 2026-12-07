@@ -1,0 +1,28 @@
+{
+  "version": "v2-verified",
+  "joints": ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"],
+  "unit": "rad",
+  "gripper_open": 1.0,
+  "gripper_closed": 0.0,
+  "waypoints": {
+    "q0_ready":    [-1.096, -1.482,  0.083, 1.600, 0.0, 1.0],
+    "q1_approach": [-1.763, -0.024, -0.040, 1.499, 0.0, 1.0],
+    "q2_down":     [-1.763,  0.240,  0.139, 1.192, 0.0, 1.0],
+    "q2_grasp":    [-1.763,  0.240,  0.139, 1.192, 0.0, 0.0],
+    "q3_lift":     [-1.763, -0.338, -0.245, 1.618, 0.0, 0.0],
+    "q4_move":     [ 0.000, -0.358, -0.228, 1.621, 0.0, 0.0],
+    "q5_release":  [ 0.000, -0.187, -0.060, 1.549, 0.0, 1.0],
+    "q4_open":     [ 0.000, -0.358, -0.228, 1.621, 0.0, 1.0]
+  },
+  "sequence": [
+    {"from": "q0_ready",    "to": "q0_ready",    "sec": 2.0, "then_wait": 0.0},
+    {"from": "q0_ready",    "to": "q1_approach", "sec": 2.0, "then_wait": 0.5},
+    {"from": "q1_approach", "to": "q2_down",     "sec": 1.5, "then_wait": 0.5},
+    {"from": "q2_down",     "to": "q2_grasp",    "sec": 1.0, "then_wait": 1.0},
+    {"from": "q2_grasp",    "to": "q3_lift",     "sec": 2.0, "then_wait": 0.5},
+    {"from": "q3_lift",     "to": "q4_move",     "sec": 2.5, "then_wait": 0.5},
+    {"from": "q4_move",     "to": "q5_release",  "sec": 1.5, "then_wait": 1.0},
+    {"from": "q5_release",  "to": "q4_open",     "sec": 1.0, "then_wait": 0.0},
+    {"from": "q4_open",     "to": "q0_ready",    "sec": 2.0, "then_wait": 1.0}
+  ]
+}
