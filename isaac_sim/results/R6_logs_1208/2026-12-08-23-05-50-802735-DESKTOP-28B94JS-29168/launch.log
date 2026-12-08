@@ -1,0 +1,13 @@
+1796738750.8518162 [INFO] [launch]: All log files can be found below C:\Users\Kim Hyung Gyum\.ros\log\2026-12-08-23-05-50-802735-DESKTOP-28B94JS-29168
+1796738750.8523135 [INFO] [launch]: Default logging verbosity is set to INFO
+1796738751.5101576 [INFO] [duckie_driver.EXE-1]: process started with pid [2692]
+1796738751.5101576 [INFO] [duckie_led_server.EXE-2]: process started with pid [11280]
+1796738751.5106566 [INFO] [line_follower.EXE-3]: process started with pid [5584]
+1796738751.5106566 [INFO] [so101_waypoint.EXE-4]: process started with pid [32548]
+1796738751.5106566 [INFO] [mission_manager.EXE-5]: process started with pid [15164]
+1796739497.6525929 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1796739497.7265968 [ERROR] [duckie_led_server.EXE-2]: process has died [pid 11280, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\duckie_led_server.EXE --ros-args -r __node:=duckie_led_server'].
+1796739497.7385974 [ERROR] [mission_manager.EXE-5]: process has died [pid 15164, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\mission_manager.EXE --ros-args -r __node:=mission_manager'].
+1796739497.7615976 [ERROR] [duckie_driver.EXE-1]: process has died [pid 2692, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\duckie_driver.EXE --ros-args -r __node:=duckie_driver'].
+1796739497.7625988 [ERROR] [so101_waypoint.EXE-4]: process has died [pid 32548, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\so101_waypoint.EXE --ros-args -r __node:=so101_waypoint --params-file C:\Users\KIMHYU~1\AppData\Local\Temp\launch_params_4x_btx4i'].
+1796739497.8145971 [ERROR] [line_follower.EXE-3]: process has died [pid 5584, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\line_follower.EXE --ros-args -r __node:=line_follower'].

@@ -1,0 +1,16 @@
+1796739529.5298100 [INFO] [launch]: All log files can be found below C:\Users\Kim Hyung Gyum\.ros\log\2026-12-08-23-18-49-406809-DESKTOP-28B94JS-6496
+1796739529.5303106 [INFO] [launch]: Default logging verbosity is set to INFO
+1796739529.7428234 [INFO] [duckie_driver.EXE-1]: process started with pid [23104]
+1796739529.7433233 [INFO] [duckie_led_server.EXE-2]: process started with pid [7176]
+1796739529.7438233 [INFO] [line_follower.EXE-3]: process started with pid [31388]
+1796739529.7438233 [INFO] [so101_waypoint.EXE-4]: process started with pid [26900]
+1796739529.7443244 [INFO] [mission_manager.EXE-5]: process started with pid [22728]
+1796739672.9922869 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1796739673.0552883 [ERROR] [duckie_led_server.EXE-2]: process has died [pid 7176, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\duckie_led_server.EXE --ros-args -r __node:=duckie_led_server'].
+1796739673.0717990 [ERROR] [mission_manager.EXE-5]: process has died [pid 22728, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\mission_manager.EXE --ros-args -r __node:=mission_manager'].
+1796739673.0782981 [ERROR] [so101_waypoint.EXE-4]: process has died [pid 26900, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\so101_waypoint.EXE --ros-args -r __node:=so101_waypoint --params-file C:\Users\KIMHYU~1\AppData\Local\Temp\launch_params_rkf2ij2o'].
+1796739673.1552980 [ERROR] [line_follower.EXE-3]: process has died [pid 31388, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\line_follower.EXE --ros-args -r __node:=line_follower'].
+1796739677.7355118 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT) again, ignoring...
+1796739678.0070159 [ERROR] [duckie_driver.EXE-1]: process[duckie_driver.EXE-1] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+1796739678.0080163 [INFO] [duckie_driver.EXE-1]: sending signal 'SIGTERM' to process[duckie_driver.EXE-1]
+1796739678.0100160 [ERROR] [duckie_driver.EXE-1]: process has died [pid 23104, exit code 1, cmd 'E:\ros_ws\jazzy_ws\install\lib\logistics_pkg\duckie_driver.EXE --ros-args -r __node:=duckie_driver'].

@@ -1,0 +1,7 @@
+1796739691.5988989 [INFO] [launch]: All log files can be found below C:\Users\Kim Hyung Gyum\.ros\log\2026-12-08-23-21-31-488401-DESKTOP-28B94JS-15432
+1796739691.5994000 [INFO] [launch]: Default logging verbosity is set to INFO
+1796739691.8000827 [INFO] [duckie_driver.EXE-1]: process started with pid [8504]
+1796739691.8005815 [INFO] [duckie_led_server.EXE-2]: process started with pid [26264]
+1796739691.8025820 [INFO] [line_follower.EXE-3]: process started with pid [29224]
+1796739691.8025820 [INFO] [so101_waypoint.EXE-4]: process started with pid [8244]
+1796739691.8040819 [INFO] [mission_manager.EXE-5]: process started with pid [14228]

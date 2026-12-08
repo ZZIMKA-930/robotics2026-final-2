@@ -1,0 +1,30 @@
+{
+  "version": "v2-verified",
+  "note": "Isaac Sim 6.2에서 3회 연속 Pick-and-Place 성공으로 검증한 값 (2026-12-07). 코드는 이 파일을 읽어서 쓰고, 값이 바뀌면 파일만 교체.",
+  "joints": ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"],
+  "unit": "rad",
+  "gripper_open": 1.0,
+  "gripper_closed": 0.0,
+  "waypoints": {
+    "q0_ready":    [-1.096, -1.482,  0.083, 1.600, 0.0, 1.0],
+    "q1_approach": [-1.763, -0.024, -0.040, 1.499, 0.0, 1.0],
+    "q2_down":     [-1.763,  0.240,  0.139, 1.192, 0.0, 1.0],
+    "q2_grasp":    [-1.763,  0.240,  0.139, 1.192, 0.0, 0.0],
+    "q3_lift":     [-1.763, -0.338, -0.245, 1.618, 0.0, 0.0],
+    "q4_move":     [ 0.000, -0.358, -0.228, 1.621, 0.0, 0.0],
+    "q5_release":  [ 0.000, -0.187, -0.060, 1.549, 0.0, 1.0],
+    "q4_open":     [ 0.000, -0.358, -0.228, 1.621, 0.0, 1.0]
+  },
+  "interpolation": "관절 공간 3차 보간 s = 3t^2 - 2t^3 (시작·끝 속도 0), 약 60 Hz로 목표 발행",
+  "sequence": [
+    {"from": "q0_ready",    "to": "q0_ready",    "sec": 2.0, "then_wait": 0.0, "desc": "대기 자세로 이동 (미션 시작 시 반드시 먼저 실행 - 0 자세는 팔이 트랙 위로 뻗음)"},
+    {"from": "q0_ready",    "to": "q1_approach", "sec": 2.0, "then_wait": 0.5, "desc": "큐브 위 접근 (집게 열림)"},
+    {"from": "q1_approach", "to": "q2_down",     "sec": 1.5, "then_wait": 0.5, "desc": "집게 연 채로 내리기"},
+    {"from": "q2_down",     "to": "q2_grasp",    "sec": 1.0, "then_wait": 1.0, "desc": "팔 정지 상태에서 집게만 닫기"},
+    {"from": "q2_grasp",    "to": "q3_lift",     "sec": 2.0, "then_wait": 0.5, "desc": "들기 (높이 0.17 m)"},
+    {"from": "q3_lift",     "to": "q4_move",     "sec": 2.5, "then_wait": 0.5, "desc": "적재함 위로 이동"},
+    {"from": "q4_move",     "to": "q5_release",  "sec": 1.5, "then_wait": 1.0, "desc": "내리면서 집게 열기 (gripper 0 -> 1 함께 보간, 검증된 방식)"},
+    {"from": "q5_release",  "to": "q4_open",     "sec": 1.0, "then_wait": 0.0, "desc": "집게 연 채로 위로 빠지기"},
+    {"from": "q4_open",     "to": "q0_ready",    "sec": 2.0, "then_wait": 1.0, "desc": "대기 자세 복귀 -> /mission/loaded 발행"}
+  ]
+}
