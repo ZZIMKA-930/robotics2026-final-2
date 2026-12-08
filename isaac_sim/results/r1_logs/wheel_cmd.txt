@@ -1,0 +1,422 @@
+[2m2026-12-08T17:33:26.104822Z[0m [33m WARN[0m ThreadId(01) [2mzenoh_config[0m[2m:[0m `routing.router.peers_failover_brokering` is deprecated and has no effect; please remove it from your configuration
+[2m2026-12-08T17:33:26.104922Z[0m [33m WARN[0m ThreadId(01) [2mzenoh_config[0m[2m:[0m routing.peer.mode` and `routing.peer.linkstate` are deprecated and have no effect; please remove them from your configuration
+header:
+  stamp:
+    sec: 1796751244
+    nanosec: 532051100
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 3.076923076923077
+- 3.076923076923077
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751244
+    nanosec: 637571300
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 3.076923076923077
+- 3.076923076923077
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751244
+    nanosec: 747248200
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 3.076923076923077
+- 3.076923076923077
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751244
+    nanosec: 840959700
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 3.076923076923077
+- 3.076923076923077
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751244
+    nanosec: 934569900
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 3.076923076923077
+- 3.076923076923077
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751256
+    nanosec: 112268600
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- -2.0923076923076924
+- 2.0923076923076924
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751256
+    nanosec: 220593700
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- -2.0923076923076924
+- 2.0923076923076924
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751256
+    nanosec: 313145500
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- -2.0923076923076924
+- 2.0923076923076924
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751256
+    nanosec: 422301800
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- -2.0923076923076924
+- 2.0923076923076924
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751256
+    nanosec: 515904800
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- -2.0923076923076924
+- 2.0923076923076924
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751265
+    nanosec: 885622700
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751265
+    nanosec: 990975400
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751266
+    nanosec: 98492900
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751266
+    nanosec: 192081700
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 1796751266
+    nanosec: 300518500
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 4.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 4.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 4.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 4.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 4.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 4.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 4.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 4.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 4.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 4.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---
+header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+name:
+- joint_wheel_left
+- joint_wheel_right
+position: []
+velocity:
+- 0.0
+- 0.0
+effort: []
+---

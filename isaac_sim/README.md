@@ -12,7 +12,7 @@
 | `scripts/r2_test.py` | R2 시작 자세 배치/측정 (A,B,C,D,L) |
 | `scripts/r1_test.bat` | R1 자동 시험 (LED 3색, cmd_vel, 바퀴 개별) |
 | `scripts/cam_snapshot.py` | 카메라 1프레임으로 line_follower 판정 재현 |
-| `results/r1_bag/` | R1 기록: LED 3색 서비스 / cmd_vel 전진·회전·정지 / 바퀴 개별 명령 ros2 bag |
+| `results/r1_logs/` | R1 기록: led_state / cmd_vel / wheel_cmd 토픽 echo 로그 (r1_test.bat 실행 중) |
 | `results/r3_bag_A3/` | R3 기록: 통합 미션 1회 ros2 bag (팔 명령/상태, 바퀴, LED, 미션 토픽) |
 | `results/R6_logs_1208/` | R6 통합 미션 3회 launch 로그 |
 | `results/cam_*.png` | R2 진단 이미지 (C: 라인 저대비 → 수정 후 C2, L2: 자기 그림자) |
