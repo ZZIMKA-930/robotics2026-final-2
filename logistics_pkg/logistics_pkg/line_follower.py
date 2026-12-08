@@ -13,7 +13,7 @@ class LineFollower(Node):
     def __init__(self):
         super().__init__('line_follower')
         self.declare_parameter('base_speed', 0.12)
-        self.declare_parameter('slow_speed', 0.06)
+        self.declare_parameter('slow_speed', 0.04)
         self.declare_parameter('kp', 0.0045)
         self.declare_parameter('search_omega', 0.45)
         self.declare_parameter('search_timeout_sec', 10.0)
@@ -24,6 +24,7 @@ class LineFollower(Node):
         self.arrived = False
         self.failed = False
         self.search_start_time = None
+        self.last_err = None
 
         self.sub_img = self.create_subscription(Image, '/duckie/camera/image_raw', self.cb_image, 10)
         self.pub_cmd = self.create_publisher(Twist, '/duckie/cmd_vel', 10)
@@ -79,6 +80,7 @@ class LineFollower(Node):
             self.search_start_time = None
             cx = int(M['m10'] / M['m00'])
             err = cx - (w // 2)
+            self.last_err = err
             kp = self.get_parameter('kp').value
             speed = self.get_parameter('slow_speed').value if red_seen else self.get_parameter('base_speed').value
             cmd.linear.x = float(speed)
@@ -96,7 +98,8 @@ class LineFollower(Node):
                 self.get_logger().error('라인 탐색 10초 초과! /mission/failed 발행 후 정지')
                 return
             cmd.linear.x = 0.0
-            cmd.angular.z = float(self.get_parameter('search_omega').value)
+            direction = -1.0 if (self.last_err is not None and self.last_err > 0) else 1.0
+            cmd.angular.z = float(direction * self.get_parameter('search_omega').value)
             self.pub_cmd.publish(cmd)
 
 

@@ -15,7 +15,7 @@
 | 이름 | 종류 · 형식 | 보내는 쪽 | 받는 쪽 | 단위 · 의미 |
 | --- | --- | --- | --- | --- |
 | `/duckie/cmd_vel` | 토픽 · `geometry_msgs/Twist` | line_follower | duckie_driver | `linear.x = v` [m/s], `angular.z = ω` [rad/s], 양수면 좌회전 |
-| `/duckie/wheel_cmd` | 토픽 · `sensor_msgs/JointState` | duckie_driver | Isaac Sim | `name: ["joint_wheel_left", "joint_wheel_right"]`, `velocity: [ω_L, ω_R]` [rad/s] (`r=0.0325m`, `L=0.17m`) |
+| `/duckie/wheel_cmd` | 토픽 · `sensor_msgs/JointState` | duckie_driver | Isaac Sim | `name: ["joint_wheel_left", "joint_wheel_right"]`, `velocity: [ω_L, ω_R]` [rad/s] (`r=0.0325m`, `L=0.17m`, 어댑터 없이 직접 수신) |
 | `/duckie/camera/image_raw` | 토픽 · `sensor_msgs/Image` | Isaac Sim | line_follower | 전방 카메라 영상 (640×480) |
 | `/duckie_led_control` | 서비스 · `duckie_interfaces/srv/SetLed` | mission_manager | duckie_led_server | 요청 `color`: `"red"` \| `"green"` \| `"blue"` \| `"off"` |
 | `/duckie/led_state` | 토픽 · `std_msgs/String` | duckie_led_server | Isaac Sim | LED 상태 문자열 (`red` \| `green` \| `blue` \| `off`) |
@@ -69,8 +69,8 @@ ros2 topic pub --once /duckie/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1}
 | 라인 검출 | 이진화 · 필터 | `GaussianBlur(5x5)` + Otsu | `std<12` 제외, `M[m00]>500`, 빨강 제외 |
 | 정지선 | HSV · 최소 픽셀 | H `0~10`/`170~179`, S≥70, V≥50 / `1200` | 분홍 저채도 대응 |
 | 도킹 정지 | `stop_top_y` · 하단 | `top_y >= 360` AND `bottom_y >= h-15` | `y ≈ 1.10m` 정지 |
-| 주행 제어 | `base`/`slow`/`kp` | `0.12` / `0.06` m/s / `0.0045` | 정지선 감지 시 감속, P 조향 |
-| 이탈 복구 | `search_omega`/`timeout` | `0.45` rad/s / `10.0` s | 제자리 좌회전 재탐색 후 `/mission/failed` 정지 |
+| 주행 제어 | `base`/`slow`/`kp` | `0.12` / `0.04` m/s / `0.0045` | 정지선 감지 시 감속, P 조향 |
+| 이탈 복구 | `search_omega`/`timeout` | `0.45` rad/s / `10.0` s | `last_err` 방향 제자리 회전 재탐색 후 `/mission/failed` 정지 |
 
 ## 6. Part B-1: SO-101 시뮬레이션 실행
 
@@ -101,8 +101,8 @@ ros2 launch logistics_pkg integrated_mission.launch.py
 ### 미션 상태 전이도
 
 ```text
-[시작] (LED: red) -> FOLLOW (v=0.12 / 정지선 감지 시 0.06)
-  ├─ 라인 유실(M[m00]<=500) -> 제자리 좌회전 재탐색 (ω=0.45 rad/s)
+[시작] (LED: red) -> FOLLOW (v=0.12 / 정지선 감지 시 0.04)
+  ├─ 라인 유실(M[m00]<=500) -> `last_err` 방향 제자리 회전 재탐색 (ω=0.45 rad/s)
   │    ├─ 라인 재검출 -> FOLLOW 복귀
   │    └─ 10초 초과(/mission/failed) -> STOP (LED: red)
   └─ 도킹 정지(/mission/arrived) -> ARRIVED (LED: green) -> LOADING (/mission/load_start)
