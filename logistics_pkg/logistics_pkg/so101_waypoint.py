@@ -26,13 +26,26 @@ class SO101Waypoint(Node):
         self.waypoints = self.cfg['waypoints']
         self.sequence = self.cfg['sequence']
         self.is_running = False
+        self.is_done = False
 
         self.pub_cmd = self.create_publisher(JointState, '/so101/joint_command', 10)
         self.pub_loaded = self.create_publisher(Bool, '/mission/loaded', 10)
         self.sub_start = self.create_subscription(Bool, '/mission/load_start', self.cb_start, 10)
 
-        self.publish_joints(self.waypoints['q0_ready'])
+        if self.get_parameter('mode').value == 'waypoint':
+            threading.Thread(target=self._init_ready, daemon=True).start()
         self.get_logger().info('SO101Waypoint 준비 완료 (mode:=waypoint, q0_ready 대기)')
+
+    def _init_ready(self):
+        t0 = time.time()
+        while rclpy.ok() and self.pub_cmd.get_subscription_count() == 0 and time.time() - t0 < 10.0:
+            if self.is_running: return
+            time.sleep(0.1)
+        dt = 1.0 / float(self.get_parameter("rate_hz").value)
+        for _ in range(int(2.0 / dt)):
+            if not rclpy.ok() or self.is_running: return
+            self.publish_joints(self.waypoints["q0_ready"])
+            time.sleep(dt)
 
     def publish_joints(self, positions):
         msg = JointState()
@@ -47,7 +60,7 @@ class SO101Waypoint(Node):
         if self.get_parameter('mode').value != 'waypoint':
             self.get_logger().warn('현재 모드가 waypoint가 아니므로 무시함')
             return
-        if self.is_running:
+        if self.is_running or self.is_done:
             self.get_logger().warn('[ignored] 이미 적재 실행 중 -> 중복 /mission/load_start 무시')
             return
 
@@ -73,9 +86,11 @@ class SO101Waypoint(Node):
                     self.publish_joints(q_now)
                     time.sleep(dt)
 
-                if then_wait > 0:
-                    time.sleep(then_wait)
+                for _ in range(int(then_wait * hz)):
+                    self.publish_joints(q_to)
+                    time.sleep(dt)
 
+            self.is_done = True
             self.pub_loaded.publish(Bool(data=True))
             self.get_logger().info('SO-101 적재 완료 -> /mission/loaded 발행!')
         finally:
