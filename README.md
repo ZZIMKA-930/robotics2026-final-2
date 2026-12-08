@@ -31,7 +31,7 @@
 **미션 신호 중복 수신 · 재실행 방지:**
 - `line_follower`: 도킹 시 `self.arrived = True`로 `/mission/arrived`를 1회만 발행 후 정지한다.
 - `mission_manager`: 상태 머신(`FOLLOW` → `ARRIVED` → `LOADING` → `DONE`/`STOP`)을 검사해 해당 상태가 아닌 중복 신호는 `[ignored]` 로그만 남기고 무시한다.
-- `so101_waypoint` / `leader_teleop`: 실행 중 중복 `/mission/load_start`를 차단하고, `/so101/joint_command` 발행자 충돌 시 `leader_teleop`을 즉시 종료한다.
+- `so101_waypoint` / `leader_teleop`: 실행 중·완료 후(`is_running`, `is_done`) 중복 `/mission/load_start`를 차단하고, `/so101/joint_command` 발행자 충돌 시 `leader_teleop`을 즉시 종료한다.
 
 ## 3. 디렉터리 구조
 
@@ -61,6 +61,17 @@ ros2 service call /duckie_led_control duckie_interfaces/srv/SetLed "{color: 'gre
 ros2 topic pub --once /duckie/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.1}, angular: {z: 0.0}}"
 ```
 
+### 영상처리 최종 파라미터 (`line_follower.py`, 640×480)
+
+| 구분 | 파라미터 / 항목 | 적용 값 | 비고 |
+| --- | --- | --- | --- |
+| ROI | 라인 추종 영역 | `y = 0.60h ~ h` (288~479px) | 하단 40% |
+| 라인 검출 | 이진화 · 필터 | `GaussianBlur(5x5)` + Otsu | `std<12` 제외, `M[m00]>500`, 빨강 제외 |
+| 정지선 | HSV · 최소 픽셀 | H `0~10`/`170~179`, S≥70, V≥50 / `1200` | 분홍 저채도 대응 |
+| 도킹 정지 | `stop_top_y` · 하단 | `top_y >= 360` AND `bottom_y >= h-15` | `y ≈ 1.10m` 정지 |
+| 주행 제어 | `base`/`slow`/`kp` | `0.12` / `0.06` m/s / `0.0045` | 정지선 감지 시 감속, P 조향 |
+| 이탈 복구 | `search_omega`/`timeout` | `0.45` rad/s / `10.0` s | 제자리 좌회전 재탐색 후 `/mission/failed` 정지 |
+
 ## 6. Part B-1: SO-101 시뮬레이션 실행
 
 ```bash
@@ -71,6 +82,7 @@ ros2 run logistics_pkg leader_teleop --ros-args -p mode:=teleop -p port:=/dev/tt
 ```
 
 - **모드 전환 방법:** `so101_waypoint`와 `leader_teleop`은 모두 `/so101/joint_command`를 발행하므로 동시 실행하지 않으며, `integrated_mission.launch.py`에는 `so101_waypoint`만 포함한다.
+- **경로점 제어 방식:** `so101_waypoints.json`의 9단계 `sequence`(`q2_down`→`q2_grasp` 분리)를 60Hz 3차 보간(`s = 3t² - 2t³`)으로 발행하며, `then_wait` 대기 중에도 60Hz로 목표 자세를 유지 발행한다.
 
 ## 7. Part B-2: 실물 SO-101 ACT
 
@@ -84,6 +96,18 @@ ros2 run logistics_pkg leader_teleop --ros-args -p mode:=teleop -p port:=/dev/tt
 # 1) Isaac Sim에서 usd/scene_integrated.usd를 열고 Play (ROS_DOMAIN_ID=0)
 # 2) 이후 사람 개입 없음
 ros2 launch logistics_pkg integrated_mission.launch.py
+```
+
+### 미션 상태 전이도
+
+```text
+[시작] (LED: red) -> FOLLOW (v=0.12 / 정지선 감지 시 0.06)
+  ├─ 라인 유실(M[m00]<=500) -> 제자리 좌회전 재탐색 (ω=0.45 rad/s)
+  │    ├─ 라인 재검출 -> FOLLOW 복귀
+  │    └─ 10초 초과(/mission/failed) -> STOP (LED: red)
+  └─ 도킹 정지(/mission/arrived) -> ARRIVED (LED: green) -> LOADING (/mission/load_start)
+       ├─ 60초 초과 또는 /mission/failed -> STOP (LED: red)
+       └─ 적재 완료(/mission/loaded) -> DONE (LED: blue)
 ```
 
 ## 9. 시험 방법
