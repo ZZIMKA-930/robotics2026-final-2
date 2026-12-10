@@ -7,16 +7,21 @@ from sensor_msgs.msg import JointState
 
 JOINTS = ['shoulder_pan', 'shoulder_lift', 'elbow_flex', 'wrist_flex', 'wrist_roll', 'gripper']
 MOTOR_IDS = [1, 2, 3, 4, 5, 6]
+DEFAULT_LEADER_PORT = '/dev/serial/by-id/usb-1a86_USB_Single_Serial_5AB9069086-if00'
 
 
 class LeaderTeleop(Node):
     def __init__(self):
         super().__init__('leader_teleop')
         self.declare_parameter('mode', 'teleop')
-        self.declare_parameter('port', '/dev/ttyACM0')
+        self.declare_parameter('port', DEFAULT_LEADER_PORT)
         self.declare_parameter('baudrate', 1000000)
-        self.declare_parameter('zero_ticks', [2048, 2048, 2048, 2048, 2048, 2048])
+        # my_leader 실측 캘리브레이션 중앙값
+        self.declare_parameter('zero_ticks', [2054.5, 2024.5, 1982.5, 2018.5, 2047.5, 2054.0])
         self.declare_parameter('signs', [1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+        # my_leader 그리퍼 실측 범위 (so101_waypoints.json의 0.0~1.0 규격 매핑용)
+        self.declare_parameter('gripper_min', 1466.0)
+        self.declare_parameter('gripper_max', 2642.0)
 
         # 모드 분리 검사: /so101/joint_command에 다른 발행자가 있으면 즉시 종료
         pubs = self.get_publishers_info_by_topic('/so101/joint_command')
@@ -27,12 +32,12 @@ class LeaderTeleop(Node):
         port = self.get_parameter('port').value
         baud = int(self.get_parameter('baudrate').value)
         try:
-            self.ser = serial.Serial(port, baudrate=baud, timeout=0.01)
+            self.ser = serial.Serial(port, baudrate=baud, timeout=0.003)
         except Exception as e:
             self.get_logger().error(f'Leader Arm 시리얼 포트({port}) 열기 실패: {e}')
             sys.exit(1)
 
-        self.last_ticks = list(self.get_parameter('zero_ticks').value)
+        self.last_ticks = [float(z) for z in self.get_parameter('zero_ticks').value]
         self.pub = self.create_publisher(JointState, '/so101/joint_command', 10)
         self.timer = self.create_timer(1.0 / 50.0, self.cb_tick)  # 50Hz
         self.get_logger().info(f'LeaderTeleop 시작 (mode:=teleop, port={port}, 50Hz)')
@@ -44,15 +49,17 @@ class LeaderTeleop(Node):
         self.ser.reset_input_buffer()
         self.ser.write(packet)
         resp = self.ser.read(8)
-        if len(resp) == 8 and resp[0] == 0xFF and resp[1] == 0xFF and resp[2] == motor_id:
-            return resp[5] | (resp[6] << 8)
+        if len(resp) == 8 and resp[0] == 0xFF and resp[1] == 0xFF and resp[2] == motor_id and resp[3] == 0x04:
+            resp_cs = (~(resp[2] + resp[3] + resp[4] + resp[5] + resp[6])) & 0xFF
+            if resp[7] == resp_cs:
+                return resp[5] | (resp[6] << 8)
         return None
 
     def read_leader_ticks(self):
         for idx, mid in enumerate(MOTOR_IDS):
             pos = self.read_sts3215_pos(mid)
             if pos is not None and 0 <= pos <= 4095:
-                self.last_ticks[idx] = pos
+                self.last_ticks[idx] = float(pos)
         return list(self.last_ticks)
 
     def cb_tick(self):
@@ -60,10 +67,20 @@ class LeaderTeleop(Node):
         zeros = self.get_parameter('zero_ticks').value
         signs = self.get_parameter('signs').value
 
+        # 1~5번 관절: 중앙값 기준 라디안 변환
         rad_list = [
             float(s * (t - z) * (2.0 * math.pi / 4096.0))
-            for t, z, s in zip(ticks, zeros, signs)
+            for t, z, s in zip(ticks[:5], zeros[:5], signs[:5])
         ]
+
+        # 6번 관절(gripper): so101_waypoints.json 규격(0.0=closed ~ 1.0=open)에 맞춰 정규화
+        g_min = float(self.get_parameter('gripper_min').value)
+        g_max = float(self.get_parameter('gripper_max').value)
+        g_norm = (ticks[5] - g_min) / max(1.0, (g_max - g_min))
+        g_norm = max(0.0, min(1.0, g_norm))
+        if float(signs[5]) < 0.0:
+            g_norm = 1.0 - g_norm
+        rad_list.append(float(g_norm))
 
         msg = JointState()
         msg.header.stamp = self.get_clock().now().to_msg()
