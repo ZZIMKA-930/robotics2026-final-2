@@ -34,7 +34,7 @@ if a.fake:
         t = time.time() - t0
         k = int(t // 4) % 6                      # 4초마다 다음 관절
         ticks = [2048] * 6
-        ticks[k] = int(2048 + 228 * math.sin(2 * math.pi * t / 4.0))   # 228 tick = 20도
+        ticks[k] = int((2054 if k == 5 else 2048) + 228 * math.sin(2 * math.pi * t / 4.0))   # 228 tick = 20도
         send('T %.4f %d %d %d %d %d %d\n' % (time.time(), *ticks))
         time.sleep(0.02)
 else:

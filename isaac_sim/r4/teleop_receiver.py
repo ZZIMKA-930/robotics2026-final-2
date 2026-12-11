@@ -30,6 +30,7 @@ class Receiver(Node):
         self.ticks = None; self.t_rx = 0.0; self.t_src = 0.0
         self.n_rx = 0; self.t_log = time.time(); self.gaps = []
         self.calib_mtime = 0; self.zero = [2048] * 6; self.sign = [1.0] * 6
+        self.g_min = None; self.g_max = None
         self.load_calib()
         self.start = time.time(); self.mode_ok = False
         self.log = open(LOG, 'a', encoding='utf-8')
@@ -47,6 +48,8 @@ class Receiver(Node):
                 c = json.load(open(CALIB, encoding='utf-8'))
                 self.zero = [float(x) for x in c['zero_ticks']]
                 self.sign = [float(x) for x in c['signs']]
+                self.g_min = float(c['gripper_min']) if 'gripper_min' in c else None
+                self.g_max = float(c['gripper_max']) if 'gripper_max' in c else None
                 self.calib_mtime = m
                 self.get_logger().info(f'보정값 적용: zero={self.zero} sign={self.sign}')
         except Exception as e:
@@ -70,7 +73,11 @@ class Receiver(Node):
                 self.n_rx += 1
 
     def rad(self):
-        return [s * (t - z) * 2.0 * math.pi / 4096.0 for t, z, s in zip(self.ticks, self.zero, self.sign)]
+        r = [s * (t - z) * 2.0 * math.pi / 4096.0 for t, z, s in zip(self.ticks, self.zero, self.sign)]
+        if self.g_min is not None and self.g_max is not None:   # 팀 코드(leader_teleop)와 같은 그리퍼 0~1 규격
+            g = (self.ticks[5] - self.g_min) / max(1.0, self.g_max - self.g_min)
+            r[5] = max(0.0, min(1.0, g))
+        return r
 
     def publish(self):
         if not self.mode_ok or self.ticks is None or time.time() - self.t_rx > 0.5:
