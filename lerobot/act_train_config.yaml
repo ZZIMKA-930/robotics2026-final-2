@@ -32,7 +32,13 @@ training:
     step_20000: 0.126
 
 evaluation:
-  device: NVIDIA Jetson Orin
+  device: NVIDIA Jetson Orin NX
+  runtime: "docker ghcr.io/ravediamond/lerobot-jetson:0.7.0-jp6.2"
+  command: "lerobot-rollout --strategy.type=episodic"
+  time_limit_sec: 20
+  episodes_per_run: 1          # 1회씩 실행 (10회 연속 실행은 시작 자세 문제로 중단)
+  reset_time_sec: 5
+  records: rollout_eval_final_g2.tar.gz   # Drive
   human_intervention: false
   total_trials: 10
   results:

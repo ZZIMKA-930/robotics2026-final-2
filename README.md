@@ -2,16 +2,15 @@
 
 > Isaac Sim에서 Duckiebot이 검은 라인을 영상처리로 따라가 정지선에 멈추면 SO-101이 경로점으로 큐브를 싣고, 실물 SO-101은 시연 데이터로 ACT 정책을 학습해 큐브를 상자에 옮긴다.
 
-- **1분 시연 영상:** `[여기에_1분_시연_영상_링크_입력]`
-- **데이터셋 · ACT 모델 (Google Drive):** `[여기에_데이터셋_및_ACT모델_링크_입력]`
-- **Isaac Sim 장면(USD) 대용량 다운로드 (선택):** `[USD_직접_업로드_또는_Drive_링크_입력]`
+- **1분 시연 영상:** [Google Drive](https://drive.google.com/file/d/1C9qTriJUKl5waGWyFWBElQHUORqt23UE/view?usp=drive_link)
+- **데이터셋 · ACT 모델 (Google Drive):** [Google Drive 폴더](https://drive.google.com/drive/folders/1a5R2TDiBtmskQFEpxD5KM9JK8rXOr_l7?usp=sharing)
 
 ---
 
 ## 1. 시스템 구성
 
-- **시뮬레이션 PC:** `[OS 입력, 예: Windows 11]` / Isaac Sim 5.1.0 (Full) / ROS 2 Humble (WSL Ubuntu 22.04) / GPU `[GPU 모델 입력]` / `ROS_DOMAIN_ID=0`
-- **실물 장비:** SO-101 Leader · Follower Arm, NVIDIA Jetson Orin, 손목 카메라 1대 (640×480, 25 fps)
+- **시뮬레이션 PC:** Windows 11 / Isaac Sim 6.2.0 (장면 작성·시험) · 5.1.0 (학교 실습실 PC) / ROS 2 Humble (WSL Ubuntu 22.04) / GPU NVIDIA GeForce RTX 5070 / `ROS_DOMAIN_ID=0`
+- **실물 장비:** SO-101 Leader · Follower Arm, NVIDIA Jetson Orin NX (Docker 이미지 `ghcr.io/ravediamond/lerobot-jetson:0.7.0-jp6.2`), 손목 카메라 1대 (640×480, 25 fps)
 - **ACT 학습 환경:** Google Colab (Tesla T4 GPU)
 
 ---
@@ -50,13 +49,16 @@
 │   ├── config/so101_waypoints.json     # 9단계 SO-101 경로점·시퀀스 설정
 │   ├── launch/integrated_mission.launch.py
 │   └── logistics_pkg/                  # 노드 6종 (driver, led, line, waypoint, manager, teleop)
-├── usd/                                # Isaac Sim 통합 장면(USD) · 모델 안내 (대용량 시 Drive 링크 병행)
+├── usd/                                # Isaac Sim 장면(scene_partA_1.usd)과 SO-101 모델(so101_new_calib/)
 │   └── README.md
 ├── lerobot/                            # Part B-2 실물 SO-101 보정·녹화·학습·평가 명령 및 설정
 │   ├── README.md
 │   ├── commands.sh
 │   ├── act_train_config.yaml
-│   └── calibration/README.md
+│   └── calibration/                  # leader_g2.json, follower_g2.json 보정 파일
+├── tools/
+│   └── leader_read.py                  # Jetson 컨테이너에서 리더암 포트 탐색·관절값(0~4095) 출력
+├── LICENSE                             # MIT License
 ├── .gitignore
 └── README.md
 ```
@@ -65,24 +67,38 @@
 
 ## 4. Isaac Sim 장면 준비
 
-- **모델 및 장면 파일 위치:** `usd/scene_integrated.usd` (Duckiebot 모델, SO-101 6관절 Articulation, 검은 라인·빨간 정지선·빨간 큐브·적재함 및 ROS 2 Bridge Action Graph 포함)
-  - 파일 크기가 100 MB를 초과하는 경우 상단 Google Drive 링크에서 다운로드하여 `usd/` 폴더에 배치한다.
+- **모델 및 장면 파일 위치:** `usd/scene_partA_1.usd` (Duckiebot 모델, SO-101 6관절 Articulation, 검은 라인·빨간 정지선·빨간 큐브·적재함 및 ROS 2 Bridge Action Graph 포함)
+  - 장면은 SO-101 모델을 `usd/so101_new_calib/so101_new_calib.usda`에서 참조로 불러온다. 이 폴더가 없으면 SO-101이 빠진 채로 열린다.
   - 상세 모델 구성 및 물리 설정은 [`usd/README.md`](usd/README.md)를 참고한다.
+  - **버전 안내:** 장면 작성과 시험 기록(A·B·I 시험)은 Isaac Sim **6.2.0**에서 진행했다. 학교 실습실 PC는 Isaac Sim **5.1.0**이므로, 5.1.0에서 열 때는 Play 후 ROS 2 Bridge Action Graph의 토픽(`/duckie/camera/image_raw`, `/duckie/wheel_cmd`, `/so101/joint_states`, `/so101/joint_command`)이 `ros2 topic list`에 모두 나오는지 먼저 확인한다.
 - **장면 열기와 실행 순서:**
-  1. 시뮬레이션 PC에서 `ROS_DOMAIN_ID=0`을 설정하고 Isaac Sim 5.1.0을 실행한다.
-  2. `File -> Open`으로 `usd/scene_integrated.usd`를 연다.
+  1. 시뮬레이션 PC에서 `ROS_DOMAIN_ID=0`을 설정하고 Isaac Sim(6.2.0 권장, 학교 PC는 5.1.0)을 실행한다.
+  2. `File -> Open`으로 `usd/scene_partA_1.usd`를 연다.
   3. 좌측 툴바의 **Play** 버튼을 눌러 물리 시뮬레이션과 ROS 2 Bridge를 시작한다.
-  4. WSL Ubuntu 22.04 (ROS 2 Humble) 터미널에서 아래 노드 또는 통합 런치 파일을 실행한다.
+  4. WSL Ubuntu 22.04 (ROS 2 Humble) 터미널에서 아래 워크스페이스 빌드 후 노드 또는 통합 런치 파일을 실행한다.
 
 ---
 
 ## 5. Part A: Duckiebot 실행
 
-```bash
-cd ~/ros2_ws && colcon build --symlink-install && source install/setup.bash
-export ROS_DOMAIN_ID=0
+### 5.1 워크스페이스 클론 및 빌드 (최초 1회)
 
-# 개별 노드 실행
+```bash
+mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
+git clone https://github.com/ZZIMKA-930/robotics2026-final-2.git robotics2026-final-2
+
+cd ~/ros2_ws
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
+source install/setup.bash
+export ROS_DOMAIN_ID=0
+```
+
+### 5.2 개별 노드 실행 및 R1 검증
+
+```bash
+# 개별 노드 실행 (각 터미널에서 source ~/ros2_ws/install/setup.bash 후 실행)
 ros2 run logistics_pkg duckie_driver
 ros2 run logistics_pkg duckie_led_server
 ros2 run logistics_pkg line_follower
@@ -118,7 +134,8 @@ ros2 run logistics_pkg leader_teleop --ros-args -p mode:=teleop -p port:=/dev/tt
 
 - **모드 분리:** `so101_waypoint`와 `leader_teleop`은 모두 `/so101/joint_command`를 발행하므로 동시 실행하지 않으며, `integrated_mission.launch.py`에는 `so101_waypoint`만 포함한다. `leader_teleop`은 시작 시 `/so101/joint_command`의 다른 발행자가 감지되면 자동으로 종료한다.
 - **경로점 제어 (R3):** `so101_waypoints.json`의 9단계 시퀀스(`q0_ready` → `q1_approach` → `q2_down` → `q2_grasp` → `q3_lift` → `q4_move` → `q5_release` → `q4_open` → `q0_ready`)를 60 Hz 3차 다항식 보간(`s = 3t² - 2t³`)으로 발행하며, 대기(`then_wait`) 중에도 60 Hz로 목표 자세를 유지한다.
-- **원격조작 전송 (R4):** 실물 리더암 관절값(`0~4095`)을 보정 파일(`my_leader_robot.json`) 기준으로 라디안 변환해 Jetson → 노트북 → Isaac PC 경로로 실시간 전송한다(목표 50 Hz, 실측 47~48 Hz).
+- **원격조작 데이터 경로 (R4):** `leader_teleop.py`는 실물 Leader Arm이 USB 시리얼로 연결된 호스트(실습 환경: Jetson/노트북, Windows+WSL 단일 PC 구성 시 `usbipd`로 시리얼 포트 전달 가능)에서 Feetech STS3215 관절값(`0~4095`)을 직접 읽어 보정값(`lerobot/calibration/leader_g2.json`의 관절별 range 중앙값)으로 라디안 변환한 뒤, 동일 ROS 2 도메인(`ROS_DOMAIN_ID=0`)의 `/so101/joint_command` 토픽으로 실시간 발행한다(목표 50 Hz, 실측 47~48 Hz). Isaac Sim PC의 ROS 2 Bridge가 해당 토픽을 구독해 가상 SO-101에 반영한다.
+- **리더암 포트 확인 (Jetson):** 리더암이 Jetson에 연결된 경우 컨테이너 안에서 `python3 -u tools/leader_read.py --scan`으로 어느 포트가 리더암인지 찾고, `--port /dev/ttyACM0`으로 관절값(`T <시각> p1~p6`, 50 Hz)을 확인한다. 모터 읽기 패킷은 `leader_teleop.py`와 같다.
 
 ---
 
@@ -133,7 +150,7 @@ ros2 run logistics_pkg leader_teleop --ros-args -p mode:=teleop -p port:=/dev/tt
   - 환경: Google Colab Tesla T4 GPU (약 1시간 45분 소요)
   - 하이퍼파라미터: `steps=20,000`, `batch_size=8`, `chunk_size=100`
   - 손실 수렴: step 200 `6.91` → 5k `0.39` → 10k `0.20` → 20k **`0.126`**
-- **평가 결과 (Jetson Orin 배포, 순수 ACT 무개입 실행 10회):**
+- **평가 실행 및 결과 (Jetson Orin NX 배포, `lerobot-rollout --strategy.type=episodic` 무개입 실행 10회, 시도당 제한 시간 20초):**
   - 학습 위치 (P1~P5): **4/5 (80%)** 성공 (대표 시도 약 18초)
   - 새 위치 (N1~N2): **0/5 (0%)** (인접 학습 지점 쪽으로 치우쳐 허공 파지)
   - 전체 성공률: **4/10 (40%)**
@@ -144,8 +161,10 @@ ros2 run logistics_pkg leader_teleop --ros-args -p mode:=teleop -p port:=/dev/tt
 ## 8. 통합 미션 실행 (R6)
 
 ```bash
-# 1) Isaac Sim에서 usd/scene_integrated.usd를 열고 Play (ROS_DOMAIN_ID=0)
+# 1) Isaac Sim에서 usd/scene_partA_1.usd를 열고 Play (ROS_DOMAIN_ID=0)
 # 2) 아래 런치 파일 1회 실행 후 사람 개입 없이 1~5단계 자동 완료
+source ~/ros2_ws/install/setup.bash
+export ROS_DOMAIN_ID=0
 ros2 launch logistics_pkg integrated_mission.launch.py
 ```
 
@@ -177,7 +196,7 @@ ros2 launch logistics_pkg integrated_mission.launch.py
 | `I-01~I-03` | 출발 S1~S3 | 1~5단계 무개입 자동 진행, `/mission/loaded` 수신 후 LED `blue`로 종료 |
 | `I-04` | 적재 중 `so101_waypoint` 종료 | 60초 타임아웃 후 `STOP` 전이 (LED `red`) |
 
-- **ACT 평가 절차 (R5):** 학습 위치 P1~P5 각 1회(총 5회) + 미학습 새 위치 N1~N2 총 5회 = **총 10회**, 사람 개입 없는 순수 ACT 정책 실행, 제한 시간 `[보고서 기준 확인: 20초 또는 30초]` 적용
+- **ACT 평가 절차 (R5):** 학습 위치 P1~P5 각 1회(총 5회) + 미학습 새 위치 N1~N2 총 5회 = **총 10회**, 사람 개입 없는 순수 ACT 정책 실행, 제한 시간 **20초** 적용 (녹화 `episode_time_s=20`과 동일)
 
 ---
 
@@ -185,7 +204,7 @@ ros2 launch logistics_pkg integrated_mission.launch.py
 
 | 팀원 | 담당 역할 (구체적 산출물) | 기여도 |
 | --- | --- | --- |
-| **김형겸** | Isaac Sim 장면(USD) 구성, 물리·브리지 설정, 시뮬레이션 시험, R4·R6 연동 코드 검증 | 25% |
-| **김은수** | `logistics_pkg` ROS 2 제어 노드, 실물 50 에피소드 초안 수집, ACT 학습·평가, 최종 PPT 생성 | 25% |
-| **이학준** | 전체 프로젝트 지휘 및 보조, 통합 미션 상태 기계 구현, 1분 시연 영상 편집, 최종 보고서 초안 작성 | 25% |
-| **김민엽** | 발표자료·README 취합, 실물 50 에피소드 최종 수집, ACT 학습 최종 평가 | 25% |
+| **김민엽** | Isaac Sim 장면(USD) 구성, Duckiebot·SO-101 물리·브리지 설정, 시뮬레이션 시험 | 25% |
+| **김은수** | `logistics_pkg` ROS 2 제어 노드(`line_follower`, `so101_waypoint`, `mission_manager`) 구현 | 25% |
+| **김형겸** | 실물 SO-101 50 에피소드 수집(`so101_pick_g2_v2`), ACT 학습(`act_final_g2`)·평가, R4/R6 코드 점검 | 25% |
+| **이학준** | 1분 시연 영상 편집, 최종 보고서·발표자료·README 취합 및 정리 | 25% |

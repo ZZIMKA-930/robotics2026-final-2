@@ -1,14 +1,27 @@
 # Isaac Sim 장면 및 로봇 모델 (`usd/`)
 
-본 디렉터리에는 Isaac Sim 5.1.0 통합 물류 미션 장면(`scene_integrated.usd`) 및 로봇 모델(Duckiebot, SO-101 URDF/USD)을 배치한다.
+본 디렉터리에는 Isaac Sim 6.2.0에서 작성한 통합 물류 미션 장면(`scene_partA_1.usd`) 및 로봇 모델(Duckiebot, SO-101 URDF/USD)을 배치한다.
 
 ## 1. 파일 배치
 
-- `scene_integrated.usd`: Duckiebot, SO-101, 주행 트랙(검은 라인·빨간 정지선), 적재 구역, 빨간 큐브, ROS 2 Bridge Action Graph가 모두 포함된 통합 장면 파일
-- `assets/` (선택): Duckiebot 및 SO-101 개별 URDF/USD 파일 (`TheRobotStudio/SO-ARM100` 기반 SO-101 임포트)
+- `scene_partA_1.usd`: Duckiebot, SO-101, 주행 트랙(검은 라인·빨간 정지선), 적재 구역, 빨간 큐브, ROS 2 Bridge Action Graph가 모두 포함된 통합 장면 파일
+- `so101_new_calib/`: 장면이 상대 경로(`./so101_new_calib/so101_new_calib.usda`)로 참조하는 SO-101 모델 (`TheRobotStudio/SO-ARM100`의 SO-101 URDF를 Isaac Sim URDF USD Converter로 변환, 물리 variant `physx` 사용). 폴더 전체가 장면 파일과 같은 위치에 있어야 SO-101이 함께 열린다.
 
-> **대용량 파일 안내:** GitHub 단일 파일 제한(100 MB)으로 인해 `.usd` 원본 파일이 직접 업로드되지 않은 경우, 아래 Google Drive 링크에서 다운로드하여 이 폴더(`usd/`)에 배치하십시오.
-> - Google Drive 링크: `[여기에_USD_Google_Drive_링크_입력]`
+```text
+usd/
+├── scene_partA_1.usd
+└── so101_new_calib/
+    ├── so101_new_calib.usda
+    └── payloads/
+        ├── base.usda, robot.usda, instances.usda, materials.usda
+        ├── geometries.usd          # 링크 메시 (약 5.8 MB)
+        └── Physics/
+            ├── physics.usda        # 질량·관성, 관절 축·제한
+            ├── physx.usda
+            └── mujoco.usda
+```
+
+- Duckiebot, 라인·정지선, 큐브, 재질, ROS 2 Bridge Action Graph는 `scene_partA_1.usd` 안에 직접 들어 있다. 재질 `OmniPBR.mdl`은 Isaac Sim 기본 제공 재질이다.
 
 ## 2. 주요 물리 · ROS 2 Bridge 설정 요약
 
@@ -25,8 +38,8 @@
 
 ## 3. 실행 순서
 
-1. `ROS_DOMAIN_ID=0` 환경에서 Isaac Sim 5.1.0 실행
-2. `usd/scene_integrated.usd` 열기 후 **Play** 클릭
+1. `ROS_DOMAIN_ID=0` 환경에서 Isaac Sim 실행 (장면 작성·시험: 6.2.0, 학교 실습실 PC: 5.1.0. 5.1.0에서는 Play 후 `ros2 topic list`로 Bridge 토픽 4개가 모두 나오는지 확인)
+2. `usd/scene_partA_1.usd` 열기 후 **Play** 클릭
 3. ROS 2 터미널에서 통합 미션 실행:
    ```bash
    ros2 launch logistics_pkg integrated_mission.launch.py

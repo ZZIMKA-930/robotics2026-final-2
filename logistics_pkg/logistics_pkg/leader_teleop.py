@@ -16,10 +16,10 @@ class LeaderTeleop(Node):
         self.declare_parameter('mode', 'teleop')
         self.declare_parameter('port', DEFAULT_LEADER_PORT)
         self.declare_parameter('baudrate', 1000000)
-        # my_leader 실측 캘리브레이션 중앙값
+        # leader_g2.json 보정값의 관절별 (range_min + range_max) / 2
         self.declare_parameter('zero_ticks', [2054.5, 2024.5, 1982.5, 2018.5, 2047.5, 2054.0])
         self.declare_parameter('signs', [1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
-        # my_leader 그리퍼 실측 범위 (so101_waypoints.json의 0.0~1.0 규격 매핑용)
+        # leader_g2.json 그리퍼 range_min / range_max (so101_waypoints.json의 0.0~1.0 규격 매핑용)
         self.declare_parameter('gripper_min', 1466.0)
         self.declare_parameter('gripper_max', 2642.0)
 
