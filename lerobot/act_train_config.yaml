@@ -1,0 +1,52 @@
+# 2026 로보틱스 기말 프로젝트 2조 — ACT 학습 및 평가 설정 요약
+project: robotics2026-final-team2
+experiment_name: act_final_g2
+
+dataset:
+  name: so101_pick_g2_v2
+  camera:
+    type: wrist_single
+    resolution: [640, 480]
+    fps: 25
+  valid_episodes: 50
+  invalid_episodes: 0
+  total_frames: 24950
+  positions:
+    P1: 10
+    P2: 10
+    P3: 10
+    P4: 10
+    P5: 10
+
+training:
+  platform: Google Colab (Tesla T4 GPU)
+  policy_type: act
+  steps: 20000
+  batch_size: 8
+  chunk_size: 100
+  elapsed_time_approx: "1h 45m"
+  loss_milestones:
+    step_200: 6.91
+    step_5000: 0.39
+    step_10000: 0.20
+    step_20000: 0.126
+
+evaluation:
+  device: NVIDIA Jetson Orin
+  human_intervention: false
+  total_trials: 10
+  results:
+    seen_positions_P1_to_P5:
+      success: 4
+      trials: 5
+      rate: 0.80
+      representative_time_sec: 18
+    unseen_positions_N1_to_N2:
+      success: 0
+      trials: 5
+      rate: 0.00
+      failure_mode: "Bias toward nearest trained waypoint (air grasp)"
+    overall:
+      success: 4
+      trials: 10
+      rate: 0.40
